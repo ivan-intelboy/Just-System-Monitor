@@ -6,6 +6,10 @@ Minimalist, fast, open-source PC hardware monitoring, session logger, and custom
 > **[👉 Скачать Just System Monitor (Beta 1, Windows x64 Portable .zip)](https://github.com/ivan-intelboy/Just-System-Monitor/releases/latest/download/JustSystemMonitor-Beta1-win-x64-Portable.zip)**
 >
 > *Или откройте [страницу релизов (Releases)](https://github.com/ivan-intelboy/Just-System-Monitor/releases/latest). Распакуйте архив и запустите `JustSystemMonitor.exe`.*
+<img width="1918" height="925" alt="image" src="https://github.com/user-attachments/assets/d691e671-4680-4235-8a36-396c502a94a9" />
+<img width="634" height="360" alt="image" src="https://github.com/user-attachments/assets/21b322e5-58ac-4d7f-baa6-37efb454723e" />
+
+
 
 > [!WARNING]
 > **Anti-Cheat & Administrator Privileges Notice / Предупреждение об античитах и правах администратора**
