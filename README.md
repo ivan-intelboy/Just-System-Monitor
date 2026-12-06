@@ -1,6 +1,11 @@
 # Just System Monitor (Beta 1)
 
 Minimalist, fast, open-source PC hardware monitoring, session logger, and customizable gaming overlay for Windows 11/10 — inspired by the clarity of AMD Adrenalin metrics and the flexibility of MSI Afterburner / Steam overlays.
+## ⬇️ Скачать / Download
+
+> **[👉 Скачать Just System Monitor (Beta 1, Windows x64 Portable .zip)](https://github.com/ivan-intelboy/Just-System-Monitor/releases/latest/download/JustSystemMonitor-Beta1-win-x64-Portable.zip)**
+>
+> *Или откройте [страницу релизов (Releases)](https://github.com/ivan-intelboy/Just-System-Monitor/releases/latest). Распакуйте архив и запустите `JustSystemMonitor.exe`.*
 
 > [!WARNING]
 > **Anti-Cheat & Administrator Privileges Notice / Предупреждение об античитах и правах администратора**
