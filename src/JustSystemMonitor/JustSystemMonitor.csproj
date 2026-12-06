@@ -10,12 +10,17 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AssemblyName>JustSystemMonitor</AssemblyName>
     <RootNamespace>JustSystemMonitor</RootNamespace>
     <Version>0.1.0-beta.1</Version>
     <Product>Just System Monitor</Product>
     <Description>Minimalist PC hardware monitor, session logger, and customizable gaming overlay.</Description>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <Using Remove="System.Windows.Forms" />

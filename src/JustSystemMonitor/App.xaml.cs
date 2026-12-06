@@ -211,17 +211,32 @@ public partial class App : Application
 
     private void InitTrayIcon()
     {
-        var bmp = new Drawing.Bitmap(16, 16);
-        using (var g = Drawing.Graphics.FromImage(bmp))
+        Drawing.Icon? trayIco = null;
+        try
         {
-            g.Clear(Drawing.Color.FromArgb(43, 45, 48));
-            using var b = new Drawing.SolidBrush(Drawing.Color.FromArgb(242, 122, 26));
-            g.FillEllipse(b, 2, 2, 12, 12);
+            var res = GetResourceStream(new Uri("pack://application:,,,/Assets/app.ico"));
+            if (res is not null)
+            {
+                trayIco = new Drawing.Icon(res.Stream);
+            }
+        }
+        catch { }
+
+        if (trayIco is null)
+        {
+            var bmp = new Drawing.Bitmap(16, 16);
+            using (var g = Drawing.Graphics.FromImage(bmp))
+            {
+                g.Clear(Drawing.Color.FromArgb(43, 45, 48));
+                using var b = new Drawing.SolidBrush(Drawing.Color.FromArgb(242, 122, 26));
+                g.FillEllipse(b, 2, 2, 12, 12);
+            }
+            trayIco = Drawing.Icon.FromHandle(bmp.GetHicon());
         }
 
         _trayIcon = new Forms.NotifyIcon
         {
-            Icon = Drawing.Icon.FromHandle(bmp.GetHicon()),
+            Icon = trayIco,
             Text = "Just System Monitor",
             Visible = true
         };

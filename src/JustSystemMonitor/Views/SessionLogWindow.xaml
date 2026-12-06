@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:JustSystemMonitor.Controls"
         Style="{StaticResource DarkChromeWindowStyle}"
+        Icon="pack://application:,,,/Assets/app.ico"
         Title="Session Logger &amp; Preview"
         Width="1060"
         Height="700"
