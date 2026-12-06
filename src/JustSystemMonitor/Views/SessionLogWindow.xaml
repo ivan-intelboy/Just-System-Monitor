@@ -1,0 +1,111 @@
+<Window x:Class="JustSystemMonitor.Views.SessionLogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:JustSystemMonitor.Controls"
+        Style="{StaticResource DarkChromeWindowStyle}"
+        Title="Session Logger &amp; Preview"
+        Width="1060"
+        Height="700"
+        WindowStartupLocation="CenterOwner">
+    <Border x:Name="WindowOuterBorder" BorderBrush="#3C414A" BorderThickness="1" Background="{DynamicResource WindowBgBrush}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="36" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border Grid.Row="0" Background="#1B1D21" BorderBrush="#32363D" BorderThickness="0,0,0,1" Padding="14,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" x:Name="ChromeTitle" Text="Журнал и предпросмотр сессий" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Style="{StaticResource WindowCaptionButtonStyle}" Content="—" Click="OnMinimizeWindowClick" />
+                        <Button x:Name="MaxRestoreBtn" Style="{StaticResource WindowCaptionButtonStyle}" Content="□" Click="OnMaximizeRestoreClick" />
+                        <Button Style="{StaticResource WindowCloseButtonStyle}" Content="✕" Click="OnCloseWindowClick" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Grid Grid.Row="1" Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320" />
+            <ColumnDefinition Width="14" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left column: Recording controls, Metric checklist, Saved sessions -->
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="210" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock x:Name="RecHeader" Text="Запись журнала" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8" />
+                    <TextBox x:Name="SessionTitleBox" Margin="0,0,0,8" ToolTip="Название сессии (например, CS2 Mirage)" />
+                    <DockPanel>
+                        <Button x:Name="ToggleRecordBtn" Style="{StaticResource AccentButtonStyle}" Content="● Начать запись" Click="OnToggleRecordClick" Padding="12,7" />
+                        <Button x:Name="RefreshLiveBtn" Style="{StaticResource MinimalButtonStyle}" Content="Обновить Live" Click="OnLoadLiveClick" Margin="8,0,0,0" Padding="10,7" />
+                    </DockPanel>
+                    <TextBlock x:Name="RecStatusText" Text="Ожидание" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="1" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" x:Name="MetricsSelectHeader" Text="Что записывать в журнал" FontWeight="SemiBold" Foreground="{DynamicResource AccentSecondaryBrush}" Margin="0,0,0,6" />
+                    <TextBox DockPanel.Dock="Top" x:Name="MetricSearchBox" TextChanged="OnMetricSearchChanged" Margin="0,0,0,6" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="RecordMetricChecksPanel" />
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Row="2" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" x:Name="HistoryHeader" Text="Сохранённые сессии" FontWeight="SemiBold" Foreground="{DynamicResource AccentSecondaryBrush}" Margin="0,0,0,8" />
+                    <ListBox x:Name="SessionsListBox"
+                             Background="#232528"
+                             Foreground="{DynamicResource TextPrimaryBrush}"
+                             BorderBrush="{DynamicResource CardBorderBrush}"
+                             SelectionChanged="OnSessionSelected" />
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- Right column: Multi-series timeline chart + Min/Avg/Max summary + Exports -->
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="290" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                <StackPanel DockPanel.Dock="Left">
+                    <TextBlock x:Name="PreviewSessionTitle" Text="Выберите или запишите сессию" FontSize="18" FontWeight="Bold" />
+                    <TextBlock x:Name="PreviewSessionMeta" Text="" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button x:Name="ExportCsvBtn" Style="{StaticResource MinimalButtonStyle}" Content="CSV" Click="OnExportCsvClick" Margin="0,0,6,0" Padding="12,6" />
+                    <Button x:Name="ExportJsonBtn" Style="{StaticResource MinimalButtonStyle}" Content="JSON" Click="OnExportJsonClick" Margin="0,0,6,0" Padding="12,6" />
+                    <Button x:Name="ExportPngBtn" Style="{StaticResource AccentButtonStyle}" Content="PNG" Click="OnExportPngClick" Padding="12,6" />
+                </StackPanel>
+            </DockPanel>
+
+            <Border Grid.Row="1" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10">
+                <controls:MultiSeriesChartControl x:Name="SessionChart" />
+            </Border>
+
+            <TextBlock Grid.Row="2" x:Name="StatsHint" Text="Отметьте показатели ниже, чтобы вывести их на график и увидеть Min / Avg / Max:" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,10,0,6" />
+
+            <Border Grid.Row="3" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="SummaryRowsPanel" />
+                </ScrollViewer>
+            </Border>
+        </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

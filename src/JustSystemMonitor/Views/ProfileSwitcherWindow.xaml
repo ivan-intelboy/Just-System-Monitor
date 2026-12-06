@@ -1,0 +1,48 @@
+<Window x:Class="JustSystemMonitor.Views.ProfileSwitcherWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="OnWindowPreviewKeyDown">
+    <Border Background="#EB22252A"
+            BorderBrush="{DynamicResource AccentBrush}"
+            BorderThickness="1.5"
+            CornerRadius="12"
+            Padding="16"
+            MinWidth="360"
+            MaxWidth="460">
+        <StackPanel>
+            <DockPanel Margin="0,0,0,10">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="8" Height="8" Fill="{DynamicResource AccentBrush}" Margin="0,0,8,0" />
+                    <TextBlock x:Name="TitleText"
+                               Text="Выбор конфига и оверлея"
+                               FontSize="15"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource AccentSecondaryBrush}" />
+                </StackPanel>
+                <Button DockPanel.Dock="Right"
+                        Style="{StaticResource WindowCloseButtonStyle}"
+                        Width="26" Height="24"
+                        Content="✕"
+                        HorizontalAlignment="Right"
+                        Click="OnCloseClick" />
+            </DockPanel>
+
+            <StackPanel x:Name="ProfilesListPanel" />
+
+            <TextBlock x:Name="HintText"
+                       Text="Клик мышкой, 1–9 или ↑↓ + Enter  •  Esc — закрыть"
+                       FontSize="11"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       HorizontalAlignment="Center"
+                       Margin="0,10,0,0" />
+        </StackPanel>
+    </Border>
+</Window>

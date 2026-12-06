@@ -1,0 +1,36 @@
+<Window x:Class="JustSystemMonitor.Views.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight">
+    <Border x:Name="RootBorder"
+            CornerRadius="6"
+            Padding="10,6"
+            Background="#C8121316"
+            BorderThickness="0"
+            MouseLeftButtonDown="OnRootMouseDown">
+        <Border.LayoutTransform>
+            <ScaleTransform x:Name="ZoomTransform" ScaleX="1" ScaleY="1" />
+        </Border.LayoutTransform>
+
+        <Grid>
+            <StackPanel x:Name="MsiVerticalPanel" Orientation="Vertical" />
+            <StackPanel x:Name="SteamHorizontalPanel" Orientation="Horizontal" Visibility="Collapsed" />
+            <TextBlock x:Name="DragHintBadge"
+                       Text="DRAG HUD"
+                       FontSize="9"
+                       FontWeight="Bold"
+                       Foreground="#FF9B42"
+                       HorizontalAlignment="Right"
+                       VerticalAlignment="Top"
+                       Margin="0,-5,-4,0"
+                       Visibility="Collapsed" />
+        </Grid>
+    </Border>
+</Window>

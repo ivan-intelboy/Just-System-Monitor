@@ -1,0 +1,272 @@
+<UserControl x:Class="JustSystemMonitor.Views.AdvancedMetricsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:JustSystemMonitor.Controls"
+             Foreground="{DynamicResource TextPrimaryBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,6,16">
+            <!-- Sub-navigation pills -->
+            <WrapPanel Margin="0,0,0,12">
+                <Button x:Name="BtnFans" Style="{StaticResource AccentButtonStyle}" Content="Кривые вентиляторов" Click="OnSelectSection" Tag="Fans" Margin="0,0,8,6" Padding="14,7" />
+                <Button x:Name="BtnRam" Style="{StaticResource MinimalButtonStyle}" Content="Тест ОЗУ (нс)" Click="OnSelectSection" Tag="Ram" Margin="0,0,8,6" Padding="14,7" />
+                <Button x:Name="BtnSync" Style="{StaticResource MinimalButtonStyle}" Content="Монитор Hz vs FPS" Click="OnSelectSection" Tag="Sync" Margin="0,0,8,6" Padding="14,7" />
+                <Button x:Name="BtnInput" Style="{StaticResource MinimalButtonStyle}" Content="Инпут-лаг и Девайсы" Click="OnSelectSection" Tag="Input" Margin="0,0,8,6" Padding="14,7" />
+                <Button x:Name="BtnPsu" Style="{StaticResource MinimalButtonStyle}" Content="Блок питания (КПД)" Click="OnSelectSection" Tag="Psu" Margin="0,0,8,6" Padding="14,7" />
+            </WrapPanel>
+
+            <!-- 1. Fan Curves (Temp <-> RPM) -->
+            <Border x:Name="SectionFans" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBlock x:Name="FansTitle" Text="Кривые охлаждения (Температура ↔ Обороты)" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                        <Button DockPanel.Dock="Right" Style="{StaticResource MiniCollapseButtonStyle}" Content="-" Click="OnCollapseSection" Tag="FansBody" HorizontalAlignment="Right" />
+                    </DockPanel>
+                    <StackPanel x:Name="FansBody">
+                        <WrapPanel Margin="0,0,0,10">
+                            <TextBlock x:Name="FanSelectLbl" Text="Вентилятор:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <ComboBox x:Name="FanCombo" Width="230" Margin="0,0,14,0" SelectionChanged="OnFanSelectionChanged" />
+                            <TextBlock x:Name="TempBindLbl" Text="Датчик температуры:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <ComboBox x:Name="TempSourceCombo" Width="240" Margin="0,0,12,0" SelectionChanged="OnTempSourceChanged" />
+                            <Button x:Name="ResetCurveBtn" Style="{StaticResource MinimalButtonStyle}" Content="Сбросить кривую" Click="OnResetCurveClick" />
+                        </WrapPanel>
+                        <TextBlock x:Name="FanStatusLine" Text="RPM: -- | Тип: --" FontWeight="SemiBold" Foreground="{DynamicResource AccentSecondaryBrush}" Margin="0,0,0,8" />
+                        <Grid Height="260">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="8">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Top" x:Name="CurveChartTitle" Text="Зависимость RPM от °C" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                    <controls:FanCurveChartControl x:Name="FanCurveChart" />
+                                </DockPanel>
+                            </Border>
+                            <Border Grid.Column="2" Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="8">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Top" x:Name="FanTimeTitle" Text="Обороты (RPM) по времени" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                    <controls:SparklineChartControl x:Name="FanTimeChart" />
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 2. RAM Latency Benchmark (ns) -->
+            <Border x:Name="SectionRam" Visibility="Collapsed" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,12">
+                        <TextBlock x:Name="RamTitle" Text="Тест задержки ОЗУ и кэша (наносекунды)" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                        <Button x:Name="RunRamBenchBtn" DockPanel.Dock="Right" Style="{StaticResource AccentButtonStyle}" Content="Запустить тест ОЗУ (~1 сек)" Click="OnRunRamBenchClick" Padding="16,7" HorizontalAlignment="Right" />
+                    </DockPanel>
+                    <TextBlock x:Name="RamHardwareText" Text="" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
+                    <UniformGrid Columns="6" Margin="0,0,0,12">
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="L1 Cache" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="ValL1" Text="-- ns" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource AccentSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="L2 Cache" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="ValL2" Text="-- ns" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource AccentSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="L3 Cache" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="ValL3" Text="-- ns" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource AccentSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="DRAM Latency" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="ValDram" Text="-- ns" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="Seq Read" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="ValReadGb" Text="-- GB/s" FontSize="18" FontWeight="Bold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10">
+                            <StackPanel>
+                                <TextBlock Text="Seq Write" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="ValWriteGb" Text="-- GB/s" FontSize="18" FontWeight="Bold" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                    <TextBlock x:Name="RamHistoryHeader" Text="История замеров (для сравнения после настройки XMP / таймингов):" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                    <ListBox x:Name="RamHistoryList" Height="130" Background="#232528" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource CardBorderBrush}" />
+                </StackPanel>
+            </Border>
+
+            <!-- 3. Monitor Hz vs FPS Sync -->
+            <Border x:Name="SectionSync" Visibility="Collapsed" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock x:Name="SyncTitle" Text="Монитор (Hz) и синхронизация FPS / VRR" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,10" />
+                    <StackPanel x:Name="MonitorsListPanel" Margin="0,0,0,10" />
+                    <UniformGrid Columns="5" Margin="0,0,0,10">
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="FPS / Process" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="SyncFpsVal" Text="--" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                                <TextBlock x:Name="SyncProcVal" Text="Desktop" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="1% / 0.1% Low" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="SyncLowVal" Text="-- / --" FontSize="18" FontWeight="Bold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="Frametime / Present" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="SyncFtVal" Text="-- ms" FontSize="18" FontWeight="Bold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="Monitor Hz" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="SyncHzVal" Text="-- Hz" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10">
+                            <StackPanel>
+                                <TextBlock Text="Sync Status" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="SyncStateVal" Text="--" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                    <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="8" Height="180">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" x:Name="SyncChartHint" Text="FPS (оранжевая линия) vs Герцовка монитора (зелёный пунктир)" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <controls:SparklineChartControl x:Name="FpsSyncChart" />
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- 4. Input Lag & Peripherals Battery -->
+            <Border x:Name="SectionInput" Visibility="Collapsed" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock x:Name="InputTitle" Text="Задержка ввода (Input Lag), опрос мыши и заряд девайсов" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,10" />
+                    <UniformGrid Columns="4" Margin="0,0,0,12">
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="Mouse Polling Rate" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="MouseHzVal" Text="-- Hz" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentSecondaryBrush}" />
+                                <TextBlock x:Name="MousePeakVal" Text="Peak: -- Hz" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="Polling Jitter" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="MouseJitterVal" Text="-- ms" FontSize="20" FontWeight="Bold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="Input-to-Present" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="InputPresentVal" Text="-- ms" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10">
+                            <StackPanel>
+                                <TextBlock Text="Total PC Pipeline" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="InputTotalVal" Text="-- ms" FontSize="20" FontWeight="Bold" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <!-- Interactive click reaction tester -->
+                    <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+                        <DockPanel>
+                            <Button x:Name="ReactionPadBtn"
+                                    DockPanel.Dock="Right"
+                                    Width="260"
+                                    Height="56"
+                                    ClickMode="Press"
+                                    Background="#25272B"
+                                    BorderBrush="#4A4F58"
+                                    BorderThickness="1.5"
+                                    Foreground="White"
+                                    FontWeight="Bold"
+                                    Content="Тест реакции: Нажми старт"
+                                    Click="OnReactionPadClick"
+                                    Cursor="Hand">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="8"
+                                                Padding="12,6">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="ReactionHeader" Text="Встроенный тест отклика (Click-to-UI)" FontWeight="SemiBold" />
+                                <TextBlock x:Name="ReactionResultText" Text="Результат: -- мс (двигайте мышью для замера Polling Rate выше)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Batteries -->
+                    <TextBlock x:Name="BatteryHeader" Text="Заряд подключённых Bluetooth / XInput устройств:" FontWeight="SemiBold" Foreground="{DynamicResource AccentSecondaryBrush}" Margin="0,0,0,6" />
+                    <StackPanel x:Name="BatteriesPanel" />
+                </StackPanel>
+            </Border>
+
+            <!-- 5. PSU Monitor & 80+ Estimator -->
+            <Border x:Name="SectionPsu" Visibility="Collapsed" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBlock x:Name="PsuTitle" Text="Блок питания: нагрузка, КПД и тепловые потери" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                        <TextBlock x:Name="PsuModeBadge" DockPanel.Dock="Right" Text="Расчёт (80+)" FontSize="12" Foreground="{DynamicResource AccentSecondaryBrush}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                    </DockPanel>
+                    <UniformGrid Columns="5" Margin="0,0,0,12">
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="DC Output" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="PsuDcVal" Text="-- W" FontSize="20" FontWeight="Bold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="Wall Input" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="PsuWallVal" Text="-- W" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="Efficiency" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="PsuEffVal" Text="-- %" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="Heat Loss" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="PsuLossVal" Text="-- W" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="10">
+                            <StackPanel>
+                                <TextBlock Text="Load %" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="PsuLoadVal" Text="-- %" FontSize="20" FontWeight="Bold" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                    <TextBlock x:Name="PsuRailsText" Text="Напряжения платы: +12V: -- | +5V: -- | +3.3V: --" FontFamily="Consolas" FontSize="13" Margin="0,0,0,6" />
+                    <TextBlock x:Name="PsuNoteText" Text="Примечание: обычные БП без USB не передают КПД и температуру напрямую; данные рассчитываются из реального потребления CPU+GPU и кривой сертификата 80+ (настраивается в Настройках)." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
