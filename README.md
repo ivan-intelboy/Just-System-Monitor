@@ -1,6 +1,7 @@
 # Just System Monitor (Beta 1)
 
 Minimalist, fast, open-source PC hardware monitoring, session logger, and customizable gaming overlay for Windows 11/10 — inspired by the clarity of AMD Adrenalin metrics and the flexibility of MSI Afterburner / Steam overlays.
+<img width="1919" height="1038" alt="image" src="https://github.com/user-attachments/assets/9085f28b-553b-4d39-b01f-06d2c0e2ec79" />
 
 > [!WARNING]
 > **Anti-Cheat & Administrator Privileges Notice / Предупреждение об античитах и правах администратора**
